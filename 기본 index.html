@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>초등임용 아웃풋 연습 센터</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --error: #dc2626;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    header h1 { font-size: 24px; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
+    header p { color: #64748b; font-size: 14px; }
+
+    /* 카테고리 탭 */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 15px;
+      color: #64748b;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { background: #f1f5f9; }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 4px rgba(37,99,235,0.2);
+    }
+    .tab-btn.admin-tab {
+      margin-left: auto;
+      background: #475569;
+      color: #ffffff;
+      border-color: #475569;
+    }
+    .tab-btn.admin-tab:hover { background: #334155; }
+
+    /* 대시보드 카드 */
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      margin-bottom: 20px;
+      border: 1px solid #e2e8f0;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .card-title { font-size: 18px; font-weight: 700; color: #0f172a; }
+    .progress-text { font-size: 14px; font-weight: 700; color: var(--primary); }
+
+    /* 문제 영역 */
+    .question-item {
+      font-size: 16px;
+      line-height: 2.2;
+      margin-bottom: 20px;
+      padding: 12px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+    }
+    .output-input {
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 15px;
+      outline: none;
+      min-width: 120px;
+      text-align: center;
+      transition: all 0.2s;
+      background: #ffffff;
+    }
+    .output-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+    .output-input.correct { border-color: var(--success); background-color: #f0fdf4; color: var(--success); font-weight: 700; }
+    .output-input.incorrect { border-color: var(--error); background-color: #fef2f2; color: var(--error); }
+    .hint-text { display: none; font-size: 13px; font-weight: 700; color: var(--error); margin-left: 8px; }
+    .hint-text.show { display: inline; }
+
+    /* 버튼 모음 */
+    .btn-group { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+    .btn {
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-secondary { background-color: #64748b; color: white; }
+    .btn-secondary:hover { background-color: #475569; }
+    .btn-primary { background-color: var(--primary); color: white; }
+    .btn-primary:hover { background-color: var(--primary-hover); }
+
+    /* 편집기 스타일 */
+    .admin-section { display: none; }
+    .admin-section.active { display: block; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+    .form-group select, .form-group textarea, .form-group input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .form-group textarea { height: 100px; resize: vertical; }
+    .help-text { font-size: 12px; color: #64748b; margin-top: 4px; }
+    .data-json-box { font-family: monospace; height: 160px; font-size: 12px; background: #0f172a; color: #38bdf8; padding: 12px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎓 초등임용 아웃풋 학습 센터</h1>
+    <p>엔터(Enter) 키로 빠르게 정답을 확인하고 다음 빈칸으로 이동하세요!</p>
+  </header>
+
+  <!-- 네비게이션 탭 -->
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchCategory('총론')">📘 총론</button>
+    <button class="tab-btn" onclick="switchCategory('내체표')">📗 내체표</button>
+    <button class="tab-btn" onclick="switchCategory('창체')">📙 창체</button>
+    <button class="tab-btn" onclick="switchCategory('역량')">📕 역량</button>
+    <button class="tab-btn" onclick="switchCategory('모형')">📓 모형</button>
+    <button class="tab-btn admin-tab" onclick="switchCategory('admin')">⚙️ 문제 직접 입력/관리</button>
+  </div>
+
+  <!-- 문제 아웃풋 영역 -->
+  <div id="practiceSection" class="card">
+    <div class="card-header">
+      <div class="card-title" id="currentCategoryTitle">📘 총론 아웃풋</div>
+      <div class="progress-text" id="progressText">진행도: 0 / 0</div>
+    </div>
+
+    <div id="questionsContainer">
+      <!-- 문제가 동적으로 삽입됩니다 -->
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="resetCurrentCategory()">전체 다시 풀기</button>
+    </div>
+  </div>
+
+  <!-- 문제 관리자 (JSON 및 문제 추가 기능) -->
+  <div id="adminSection" class="card admin-section">
+    <div class="card-header">
+      <div class="card-title">⚙️ 문제 직접 추가 및 관리</div>
+    </div>
+
+    <div class="form-group">
+      <label>카테고리 선택</label>
+      <select id="adminCategorySelect">
+        <option value="총론">총론</option>
+        <option value="내체표">내체표</option>
+        <option value="창체">창체</option>
+        <option value="역량">역량</option>
+        <option value="모형">모형</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>새 문제 입력 (정답은 [[ ]] 로 감싸주세요)</label>
+      <textarea id="adminQuestionText" placeholder="예: 학교 교육과정 수립·운영 시 학생의 [[성장과 발달]]을(를) 고려하여 편성한다."></textarea>
+      <div class="help-text">💡 팁: 문장 중간에 정답을 `[[정답]]` 형식으로 넣으면 자동으로 빈칸 입력창이 생성됩니다.</div>
+    </div>
+
+    <div class="btn-group" style="justify-content: flex-start; margin-bottom: 24px;">
+      <button class="btn btn-primary" onclick="addNewQuestion()">+ 문제 추가하기</button>
+    </div>
+
+    <hr style="margin: 24px 0; border: none; border-top: 1px solid #e2e8f0;">
+
+    <div class="form-group">
+      <label>전체 데이터 (JSON 백업 / 복원)</label>
+      <textarea id="jsonOutput" class="data-json-box"></textarea>
+      <div class="help-text">이 JSON 코드를 복사해서 `data.json` 파일로 저장하거나, 다른 기기에서 불러올 수 있습니다.</div>
+    </div>
+
+    <div class="btn-group" style="justify-content: flex-start;">
+      <button class="btn btn-secondary" onclick="saveJsonFromTextarea()">JSON 변경사항 적용</button>
+      <button class="btn btn-secondary" onclick="resetToDefaultData()">초기 예시 데이터로 리셋</button>
+    </div>
+  </div>
+
+  <script>
+    // 기본 샘플 데이터 (브라우저 localStorage에 저장됨)
+    const defaultData = {
+      "총론": [
+        "학교 교육과정 수립·운영 시 학생의 [[성장과 발달]]을(를) 고려하여 편성한다.",
+        "추구하는 인간상: 자기주도적인 사람, [[창의적인 사람]], 교양 있는 사람, 더불어 사는 사람",
+        "초등학교 교육 목표: 학습과 생활에 필요한 [[기본 습관]] 및 기초 능력을 기른다."
+      ],
+      "내체표": [
+        "국어과 영역: [[듣기·말하기]], 읽기, 쓰기, 문법, 문학",
+        "수학과 핵심 아이디어: 수와 연산 영역에서 수는 수량이나 [[순서]]를 나타낸다."
+      ],
+      "창체": [
+        "창의적 체험활동의 3개 영역: [[자율·자치 Activity]], 동아리 활동, 진로 활동"
+      ],
+      "역량": [
+        "2022 개정 교육과정 공통 역량: [[자기관리 역량]], 지식정보처리 역량, 창의적 사고 역량, 심미적 감성 역량, 협력적 소통 역량, 공동체 역량"
+      ],
+      "모형": [
+        "국어과 지식 탐구 학습 모형 단계를 순서대로 쓰시오: 문제 발견 - [[자료 수집]] - 지식 발견 - 지식 적용",
+        "수학과 개념 형성 학습 모형 단계: 범례 제시 및 범례 분류 - [[개념 추상화]] - 개념 정의 - 개념 익히기"
+      ]
+    };
+
+    let appData = {};
+    let currentCategory = '총론';
+
+    // 데이터 로드
+    function loadData() {
+      const saved = localStorage.getItem('primary_output_db');
+      if (saved) {
+        try {
+          appData = JSON.parse(saved);
+        } catch(e) {
+          appData = JSON.parse(JSON.stringify(defaultData));
+        }
+      } else {
+        appData = JSON.parse(JSON.stringify(defaultData));
+        saveData();
+      }
+    }
+
+    // 데이터 저장
+    function saveData() {
+      localStorage.setItem('primary_output_db', JSON.stringify(appData, null, 2));
+      document.getElementById('jsonOutput').value = JSON.stringify(appData, null, 2);
+    }
+
+    // 카테고리 전환
+    function switchCategory(cat) {
+      currentCategory = cat;
+      
+      // 탭 스타일 업데이트
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.textContent.includes(cat) || (cat === 'admin' && btn.classList.contains('admin-tab'))) {
+          btn.classList.add('active');
+        }
+      });
+
+      const practiceSec = document.getElementById('practiceSection');
+      const adminSec = document.getElementById('adminSection');
+
+      if (cat === 'admin') {
+        practiceSec.style.display = 'none';
+        adminSec.classList.add('active');
+        document.getElementById('jsonOutput').value = JSON.stringify(appData, null, 2);
+      } else {
+        adminSec.classList.remove('active');
+        practiceSec.style.display = 'block';
+        document.getElementById('currentCategoryTitle').textContent = `📘 ${cat} 아웃풋`;
+        renderQuestions(cat);
+      }
+    }
+
+    // [[정답]] 파싱 후 HTML 생성
+    function renderQuestions(cat) {
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+
+      const questions = appData[cat] || [];
+      if (questions.length === 0) {
+        container.innerHTML = '<div style="text-align:center; color:#94a3b8; padding:40px;">등록된 문제가 없습니다. 상단의 [문제 직접 입력/관리] 탭에서 문제를 추가해보세요!</div>';
+        updateProgress();
+        return;
+      }
+
+      questions.forEach((qStr, idx) => {
+        const qDiv = document.createElement('div');
+        qDiv.className = 'question-item';
+
+        // [[정답]] 패턴 찾기
+        const regex = /\[\[(.*?)\]\]/g;
+        let lastIndex = 0;
+        let match;
+        let parts = [];
+
+        while ((match = regex.exec(qStr)) !== null) {
+          // 정답 앞 텍스트
+          if (match.index > lastIndex) {
+            parts.push(document.createTextNode(qStr.substring(lastIndex, match.index)));
+          }
+          // 정답 입력창 생성
+          const answerText = match[1];
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'output-input';
+          input.dataset.answer = answerText;
+          input.placeholder = '입력 후 Enter';
+
+          const hintSpan = document.createElement('span');
+          hintSpan.className = 'hint-text';
+
+          parts.push(input);
+          parts.push(hintSpan);
+
+          lastIndex = regex.lastIndex;
+        }
+
+        if (lastIndex < qStr.length) {
+          parts.push(document.createTextNode(qStr.substring(lastIndex)));
+        }
+
+        const numSpan = document.createElement('strong');
+        numSpan.textContent = `${idx + 1}. `;
+        qDiv.appendChild(numSpan);
+
+        parts.forEach(p => qDiv.appendChild(p));
+        container.appendChild(qDiv);
+      });
+
+      attachInputEvents();
+      updateProgress();
+    }
+
+    // 입력창 이벤트 리스너 연결
+    function attachInputEvents() {
+      const inputs = document.querySelectorAll('.output-input');
+
+      inputs.forEach((input, index) => {
+        input.addEventListener('keydown', (e) => {
+          if (e.shiftKey && e.key === 'Enter') {
+            e.preventDefault();
+            if (index > 0) inputs[index - 1].focus();
+            return;
+          }
+
+          if (e.key === 'Enter') {
+            e.preventDefault();
+
+            const userVal = input.value.trim().replace(/\s+/g, '');
+            const correctVal = input.dataset.answer.trim().replace(/\s+/g, '');
+            const hintSpan = input.nextElementSibling;
+
+            if (userVal === '') return;
+
+            if (userVal === correctVal) {
+              input.classList.remove('incorrect');
+              input.classList.add('correct');
+              if (hintSpan) hintSpan.classList.remove('show');
+            } else {
+              input.classList.remove('correct');
+              input.classList.add('incorrect');
+              if (hintSpan) {
+                hintSpan.textContent = `(정답: ${input.dataset.answer})`;
+                hintSpan.classList.add('show');
+              }
+            }
+
+            updateProgress();
+
+            if (index + 1 < inputs.length) {
+              inputs[index + 1].focus();
+            }
+          }
+        });
+      });
+    }
+
+    // 진행률/점수 업데이트
+    function updateProgress() {
+      const allInputs = document.querySelectorAll('.output-input');
+      const correctInputs = document.querySelectorAll('.output-input.correct');
+      document.getElementById('progressText').textContent = `정답: ${correctInputs.length} / ${allInputs.length}`;
+    }
+
+    // 현재 카테고리 문제 리셋
+    function resetCurrentCategory() {
+      document.querySelectorAll('.output-input').forEach(input => {
+        input.value = '';
+        input.classList.remove('correct', 'incorrect');
+        const hintSpan = input.nextElementSibling;
+        if (hintSpan) hintSpan.classList.remove('show');
+      });
+      updateProgress();
+      const firstInput = document.querySelector('.output-input');
+      if (firstInput) firstInput.focus();
+    }
+
+    // 새 문제 추가하기
+    function addNewQuestion() {
+      const cat = document.getElementById('adminCategorySelect').value;
+      const text = document.getElementById('adminQuestionText').value.trim();
+
+      if (!text) {
+        alert('문제 내용을 입력해주세요.');
+        return;
+      }
+      if (!text.includes('[[')) {
+        alert('정답이 될 단어를 [[정답]] 형태로 감싸주세요!
+예: 학생의 [[성장과 발달]]을 고려한다.');
+        return;
+      }
+
+      if (!appData[cat]) appData[cat] = [];
+      appData[cat].push(text);
+      saveData();
+
+      document.getElementById('adminQuestionText').value = '';
+      alert(`[${cat}] 카테고리에 새 문제가 추가되었습니다!`);
+    }
+
+    // JSON 수동 수정 반영
+    function saveJsonFromTextarea() {
+      try {
+        const jsonVal = document.getElementById('jsonOutput').value;
+        appData = JSON.parse(jsonVal);
+        saveData();
+        alert('데이터가 성공적으로 업데이트 되었습니다!');
+      } catch(e) {
+        alert('JSON 형식이 올바르지 않습니다. 오타나 기호를 확인해주세요.');
+      }
+    }
+
+    // 데이터 리셋
+    function resetToDefaultData() {
+      if (confirm('모든 문제를 초기 샘플 데이터로 리셋하시겠습니까?')) {
+        appData = JSON.parse(JSON.stringify(defaultData));
+        saveData();
+        alert('초기화되었습니다.');
+      }
+    }
+
+    // 실행
+    loadData();
+    switchCategory('총론');
+  </script>
+</body>
+</html>
